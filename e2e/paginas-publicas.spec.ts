@@ -21,7 +21,7 @@ test.describe("sem login", () => {
   test("termos, suporte e privacidade abrem e se ligam pelo rodapé", async ({ page }) => {
     await page.goto("/termos");
     await expect(page.getByRole("heading", { name: "Termos de uso" })).toBeVisible();
-    await expect(page.getByText(/custa R\$\s15 por mês/)).toBeVisible();
+    await expect(page.getByText(/custa R\$\s14,90 por mês/)).toBeVisible();
     await expect(page.getByRole("heading", { name: "5. Reembolso e arrependimento" })).toBeVisible();
 
     await page.getByRole("navigation", { name: "Páginas do Ravenn" }).getByRole("link", { name: "Suporte" }).click();
