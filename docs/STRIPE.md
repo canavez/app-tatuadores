@@ -22,7 +22,7 @@ Faça isso no projeto principal e também no projeto de testes.
 
 ## 3. No Stripe (painel, modo de teste ligado)
 
-1. **Catálogo de produtos → Adicionar produto**: "Ravenn mensal", preço recorrente, **R$ 15,00 por mês**.
+1. **Catálogo de produtos → Adicionar produto**: "Ravenn mensal", preço recorrente, **R$ 14,90 por mês** (igual à App Store).
    Copie o **ID do preço** (começa com `price_`). Não coloque período grátis no preço: o app já
    manda os dias que faltam do período grátis de cada pessoa.
 2. **Configurações → Faturamento → Portal do cliente**: clique em ativar/salvar
