@@ -81,3 +81,7 @@ create policy "fotos: visitante envia referência"
     )
     and privado.referencia_dentro_do_limite((storage.foldername(name))[1])
   );
+
+-- Faxina apontada pelo "Security Advisor" do Supabase: a função que cria a assinatura no
+-- cadastro só roda sozinha (gatilho). Ninguém precisa chamá-la pela internet.
+revoke all on function public.criar_assinatura() from public, anon, authenticated;
