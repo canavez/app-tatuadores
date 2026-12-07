@@ -7,10 +7,13 @@ import { PaginaForm } from "./pagina-form";
 
 export default async function MinhaPaginaPage() {
   const supabase = await createClient();
-  const [{ data }, usuario] = await Promise.all([
-    supabase.from("perfis").select("tatuador_id, slug, nome, bio, foto, aceitando").maybeSingle(),
-    supabase.auth.getUser(),
-  ]);
+  const usuario = await supabase.auth.getUser();
+  // Os perfis são públicos (a página ravenn.me/<link> lê sem login): filtra o do tatuador logado.
+  const { data } = await supabase
+    .from("perfis")
+    .select("tatuador_id, slug, nome, bio, foto, aceitando")
+    .eq("tatuador_id", usuario.data.user?.id ?? "")
+    .maybeSingle();
   const perfil = data as Perfil | null;
   const nome = nomeDoUsuario(usuario.data.user);
 

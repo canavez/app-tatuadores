@@ -27,10 +27,11 @@ export default async function OrcamentosPage({ searchParams }: PageProps<"/orcam
     .limit(200);
   consulta = arquivados ? consulta.eq("status", "arquivado") : consulta.neq("status", "arquivado");
 
-  const [{ data, error }, { data: perfil }, usuario] = await Promise.all([
+  const usuario = await supabase.auth.getUser();
+  const [{ data, error }, { data: perfil }] = await Promise.all([
     consulta,
-    supabase.from("perfis").select("slug, aceitando").maybeSingle(),
-    supabase.auth.getUser(),
+    // Os perfis são públicos: filtra o do tatuador logado (sem isso, com 2+ páginas não acha nenhuma).
+    supabase.from("perfis").select("slug, aceitando").eq("tatuador_id", usuario.data.user?.id ?? "").maybeSingle(),
   ]);
   const orcamentos = (data ?? []) as Orcamento[];
   const nome = perfil ? nomeDoUsuario(usuario.data.user) : "";
