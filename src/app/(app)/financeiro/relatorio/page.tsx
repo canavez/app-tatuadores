@@ -8,7 +8,7 @@ import { TIPOS_PERIODO, ehTipoPeriodo, mesCurto, montarPeriodo, somarMeses, type
 import { Topo } from "@/components/topo";
 import { BarrasHorizontais, COR_CUSTOS, COR_RECEBIDO, ColunasRecebidoCustos, Legenda } from "@/components/graficos";
 import { montarRelatorio } from "./dados";
-import { Exportar } from "./exportar";
+import { Exportar } from "@/components/exportar";
 
 function Indicador({ rotulo, valor, detalhe, destaque }: { rotulo: string; valor: string; detalhe?: string; destaque?: string }) {
   return (

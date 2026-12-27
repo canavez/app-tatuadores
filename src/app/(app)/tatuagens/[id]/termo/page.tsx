@@ -5,7 +5,7 @@ import { partesLocais } from "@/lib/agenda";
 import { TEXTO_IMAGEM } from "@/lib/termo";
 import { Topo } from "@/components/topo";
 import { BotaoExcluir } from "@/components/botao-excluir";
-import { BotaoImprimir } from "@/components/botao-imprimir";
+import { Exportar } from "@/components/exportar";
 import { ResumoAnamnese } from "@/components/resumo-anamnese";
 import { buscarAnamnese } from "../../../clientes/[id]/buscar-cliente";
 import { excluirTermo } from "./actions";
@@ -30,7 +30,7 @@ export default async function TermoPage({ params, searchParams }: PageProps<"/ta
             Assinado em {formatarData(quando.data)} às {quando.hora}
           </p>
 
-          <article className="card text-sm leading-relaxed print:border-0 print:p-0">
+          <article id="termo" className="card text-sm leading-relaxed print:border-0 print:p-0">
             <h2 className="mb-3 font-semibold">Termo de consentimento para tatuagem</h2>
             {termo.texto.split("\n\n").map((p, i) => (
               <p key={i} className="mb-3">
@@ -60,9 +60,12 @@ export default async function TermoPage({ params, searchParams }: PageProps<"/ta
             </div>
           </article>
 
-          <div className="flex flex-col gap-2 print:hidden sm:flex-row">
-            <BotaoImprimir />
-          </div>
+          {/* No app do iPhone "imprimir" não faz nada: o PDF/imagem vai pelo Compartilhar. */}
+          <Exportar
+            alvo="termo"
+            nomeArquivo={`termo-${cliente.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${quando.data}`}
+            dica="No celular, o arquivo abre no Compartilhar: dá para salvar em Arquivos ou mandar para o cliente no WhatsApp. No computador, escolha “Salvar como PDF” como impressora."
+          />
 
           <div className="mt-4 flex justify-center print:hidden">
             <BotaoExcluir

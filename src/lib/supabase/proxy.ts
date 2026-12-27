@@ -35,10 +35,12 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  // Não coloque código entre createServerClient e getUser.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Não coloque código entre createServerClient e getClaims.
+  // getClaims confere a assinatura do login aqui mesmo (chaves ES256 do Supabase), sem
+  // ir ao servidor de login a cada tela: é a verificação que o Supabase recomenda no proxy.
+  // Se o login venceu, ele renova a sessão (e grava os cookies novos) como o getUser fazia.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? { id: data.claims.sub } : null;
 
   const { pathname } = request.nextUrl;
   // Página de orçamento do tatuador (ravenn.me/<link>): um só pedaço que não é do app.
@@ -64,11 +66,11 @@ export async function updateSession(request: NextRequest) {
   // (a pessoa nunca perde acesso aos próprios dados nem à exclusão da conta).
   const livre = LIVRES_SEM_ASSINATURA.some((r) => pathname === r || pathname.startsWith(`${r}/`));
   if (user && !publica && !livre) {
-    const { data } = await supabase
+    const { data: linha } = await supabase
       .from("assinaturas")
       .select("teste_ate, pago_ate, origem")
       .maybeSingle();
-    if (data && situacaoDa(data).situacao === "vencida") {
+    if (linha && situacaoDa(linha).situacao === "vencida") {
       const url = request.nextUrl.clone();
       url.pathname = "/assinatura";
       url.search = "";

@@ -44,9 +44,30 @@ export async function criarConta(_: EstadoLogin, formData: FormData): Promise<Es
     },
   });
 
-  if (error) return { erro: error.message };
+  if (error) return { erro: erroDeCadastro(error.code, error.status) };
   if (data.session) redirect("/hoje");
   return { mensagem: "Conta criada! Enviamos um link de confirmação para o seu e-mail." };
+}
+
+/** Erros do cadastro em português (o Supabase responde em inglês). */
+function erroDeCadastro(codigo: string | undefined, status: number | undefined): string {
+  switch (codigo) {
+    case "email_address_invalid":
+    case "validation_failed":
+      return "Esse e-mail não parece válido. Confira e tente de novo.";
+    case "weak_password":
+      return "Essa senha é fraca demais. Use pelo menos 8 caracteres, misturando letras e números.";
+    case "user_already_exists":
+    case "email_exists":
+      return "Já existe uma conta com esse e-mail. Toque em Entrar ou em Esqueci minha senha.";
+    case "over_email_send_rate_limit":
+    case "over_request_rate_limit":
+      return "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.";
+    case "signup_disabled":
+      return "Os cadastros estão pausados no momento. Tente mais tarde.";
+  }
+  if (status === 429) return "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.";
+  return "Não foi possível criar a conta agora. Tente de novo em instantes.";
 }
 
 export async function sair() {
