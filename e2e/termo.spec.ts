@@ -100,9 +100,10 @@ test("excluir termo volta para pendente; impressão esconde o menu", async ({ pa
   await page.getByRole("button", { name: "Confirmar assinatura" }).click();
   await expect(page.getByRole("heading", { name: "Termo assinado" })).toBeVisible();
 
+  await expect(page.getByRole("button", { name: "Baixar PDF" })).toBeVisible();
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("navigation", { name: "Menu principal" })).toBeHidden();
-  await expect(page.getByRole("button", { name: "Imprimir / salvar PDF" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Baixar PDF" })).toBeHidden();
   await page.emulateMedia({ media: "screen" });
 
   await page.getByRole("button", { name: "Excluir termo" }).click();

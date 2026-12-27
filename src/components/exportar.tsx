@@ -7,6 +7,10 @@ type Tipo = "pdf" | "imagem";
 
 const FUNDO = "#0b0b12";
 
+const DICA_PADRAO =
+  'No computador, escolha "Salvar como PDF" como impressora. No celular, o arquivo abre no ' +
+  "Compartilhar: dá para salvar em Arquivos, nas Fotos ou mandar no WhatsApp.";
+
 /** No celular (e no app do iPhone) o arquivo vai pelo "Compartilhar" do sistema. */
 function podeCompartilhar(arquivo: File) {
   return (
@@ -87,7 +91,16 @@ function baixar(blob: Blob, nome: string) {
  * Celular e app do iPhone: os dois geram o arquivo e abrem o Compartilhar do sistema
  * (Salvar em Arquivos, Salvar imagem, WhatsApp...).
  */
-export function Exportar({ nomeArquivo }: { nomeArquivo: string }) {
+export function Exportar({
+  nomeArquivo,
+  alvo = "relatorio",
+  dica = DICA_PADRAO,
+}: {
+  nomeArquivo: string;
+  /** id do elemento da página que vira PDF/imagem. */
+  alvo?: string;
+  dica?: string;
+}) {
   const [gerando, setGerando] = useState<Tipo | null>(null);
   const [erro, setErro] = useState(false);
   // Se o iPhone não deixar abrir o Compartilhar logo depois de gerar (demorou demais
@@ -115,7 +128,7 @@ export function Exportar({ nomeArquivo }: { nomeArquivo: string }) {
       window.print();
       return;
     }
-    const relatorio = document.getElementById("relatorio");
+    const relatorio = document.getElementById(alvo);
     if (!relatorio) return;
     setGerando(tipo);
     setErro(false);
@@ -152,10 +165,7 @@ export function Exportar({ nomeArquivo }: { nomeArquivo: string }) {
         </button>
       )}
       {erro && <p className="aviso-erro">Não foi possível gerar o arquivo. Tente de novo.</p>}
-      <p className="text-xs text-muted">
-        No computador, escolha &quot;Salvar como PDF&quot; como impressora. No celular, o arquivo abre no
-        Compartilhar: dá para salvar em Arquivos, nas Fotos ou mandar no WhatsApp.
-      </p>
+      <p className="text-xs text-muted">{dica}</p>
     </div>
   );
 }
