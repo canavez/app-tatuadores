@@ -72,6 +72,8 @@ export type Perfil = {
   bio: string | null;
   foto: string | null;
   aceitando: boolean;
+  /** Paleta de cores da página (ver src/lib/temas.ts). */
+  tema?: string | null;
 };
 
 /** Deixa o link no formato aceito: minúsculo, sem acento e sem espaço. */

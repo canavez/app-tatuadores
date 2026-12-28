@@ -8,11 +8,19 @@ export const buscarPerfil = cache(async (slug: string): Promise<(Perfil & { foto
   const limpo = decodeURIComponent(slug).toLowerCase();
   if (erroDoSlug(limpo)) return null;
   const supabase = await createClient();
-  const { data } = await supabase
+  let { data, error } = await supabase
     .from("perfis")
-    .select("tatuador_id, slug, nome, bio, foto, aceitando")
+    .select("tatuador_id, slug, nome, bio, foto, aceitando, tema")
     .eq("slug", limpo)
     .maybeSingle();
+  // Banco ainda sem a coluna "tema" (migração 0022 não aplicada): a página abre com as cores padrão.
+  if (error?.code === "42703") {
+    ({ data, error } = await supabase
+      .from("perfis")
+      .select("tatuador_id, slug, nome, bio, foto, aceitando")
+      .eq("slug", limpo)
+      .maybeSingle());
+  }
   if (!data) return null;
   const perfil = data as Perfil;
   let fotoUrl: string | null = null;
