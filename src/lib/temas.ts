@@ -180,6 +180,6 @@ export function cssDoTema(tema: Tema): string {
     .map(([nome, valor]) => `--${nome}:${valor};`)
     .join("");
   const base = `:root{${variaveis}color-scheme:${tema.claro ? "light" : "dark"};}`;
-  // O app é sempre escuro (textos de aviso feitos para fundo escuro): no fundo claro, escurece.
-  return tema.claro ? `${base}.aviso-erro{color:#b91c1c}` : base;
+  // O app é sempre escuro (aviso de erro e logo feitos para fundo escuro): no fundo claro, escurece os dois.
+  return tema.claro ? `${base}.aviso-erro{color:#b91c1c}.logo-rodape{filter:brightness(0)}` : base;
 }

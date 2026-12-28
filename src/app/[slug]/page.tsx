@@ -60,7 +60,7 @@ export default async function PaginaDoTatuador({ params }: PageProps<"/[slug]">)
       <footer className="flex items-center justify-center gap-2 text-xs text-muted">
         Feito com
         <Link href="/" aria-label="Ravenn">
-          <Image src="/logo.png" alt="Ravenn" width={640} height={203} className="h-4 w-auto opacity-80" />
+          <Image src="/logo.png" alt="Ravenn" width={640} height={203} className="logo-rodape h-4 w-auto opacity-80" />
         </Link>
       </footer>
     </main>
