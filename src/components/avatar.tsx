@@ -26,11 +26,14 @@ export function Avatar({
   nome,
   foto,
   tamanho = "normal",
+  corDaPagina = false,
 }: {
   nome: string;
   /** Link da foto; sem foto, mostra as iniciais. */
   foto?: string | null;
   tamanho?: "normal" | "grande" | "pagina";
+  /** Sem foto, usa a cor da paleta da página (página pública do tatuador). */
+  corDaPagina?: boolean;
 }) {
   const medidas =
     tamanho === "pagina" ? "size-24 text-3xl" : tamanho === "grande" ? "size-14 text-lg" : "size-10 text-sm";
@@ -43,7 +46,7 @@ export function Avatar({
   return (
     <span
       aria-hidden
-      className={`flex shrink-0 items-center justify-center rounded-full font-semibold ${medidas} ${corDoNome(nome)}`}
+      className={`flex shrink-0 items-center justify-center rounded-full font-semibold ${medidas} ${corDaPagina ? "bg-accent/20 text-lavanda" : corDoNome(nome)}`}
     >
       {iniciais(nome)}
     </span>

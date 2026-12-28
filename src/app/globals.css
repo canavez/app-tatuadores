@@ -239,8 +239,22 @@ a.card:active {
   animation: none !important;
 }
 
+/* Semana da Agenda que aparece colada no topo ao rolar a lista. */
+.semana-fixa {
+  animation: semana-fixa 180ms ease-out both;
+}
+@keyframes semana-fixa {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
 /* Quem pediu menos movimento no celular: sem deslizar nem pular, só trocas rápidas. */
 @media (prefers-reduced-motion: reduce) {
+  .semana-fixa {
+    animation: none;
+  }
   .esqueleto,
   .cascata > *,
   .crescer,
@@ -317,4 +331,21 @@ a.card:active {
 }
 .sem-barra::-webkit-scrollbar {
   display: none;
+}
+
+/* Página inicial: blocos sobem e aparecem ao rolar (só onde o navegador entende). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .surgir {
+      animation: surgir linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
 }

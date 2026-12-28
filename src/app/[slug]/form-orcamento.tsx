@@ -98,7 +98,7 @@ export function FormOrcamento({
   if (enviado) {
     return (
       <div className="flex flex-col items-center gap-3 py-6 text-center" role="status">
-        <CheckCircle2 className="size-12 text-green-400" />
+        <CheckCircle2 className="size-12 text-accent" />
         <p className="text-lg font-semibold">Pedido enviado!</p>
         <p className="text-sm text-muted">
           {nomeTatuador.split(" ")[0]} recebeu sua ideia e vai te chamar no WhatsApp.
