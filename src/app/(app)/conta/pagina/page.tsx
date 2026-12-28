@@ -9,11 +9,20 @@ export default async function MinhaPaginaPage() {
   const supabase = await createClient();
   const usuario = await supabase.auth.getUser();
   // Os perfis são públicos (a página ravenn.me/<link> lê sem login): filtra o do tatuador logado.
-  const { data } = await supabase
+  const id = usuario.data.user?.id ?? "";
+  let { data, error } = await supabase
     .from("perfis")
-    .select("tatuador_id, slug, nome, bio, foto, aceitando")
-    .eq("tatuador_id", usuario.data.user?.id ?? "")
+    .select("tatuador_id, slug, nome, bio, foto, aceitando, tema")
+    .eq("tatuador_id", id)
     .maybeSingle();
+  // Banco ainda sem a coluna "tema" (migração 0022 não aplicada).
+  if (error?.code === "42703") {
+    ({ data, error } = await supabase
+      .from("perfis")
+      .select("tatuador_id, slug, nome, bio, foto, aceitando")
+      .eq("tatuador_id", id)
+      .maybeSingle());
+  }
   const perfil = data as Perfil | null;
   const nome = nomeDoUsuario(usuario.data.user);
 
@@ -37,6 +46,7 @@ export default async function MinhaPaginaPage() {
           nome={perfil?.nome ?? nome}
           bio={perfil?.bio ?? ""}
           aceitando={perfil?.aceitando ?? true}
+          tema={perfil?.tema ?? "ravenn"}
         />
       </div>
     </>

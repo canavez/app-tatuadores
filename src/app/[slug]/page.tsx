@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar";
 import { buscarPerfil } from "./dados";
 import { FormOrcamento } from "./form-orcamento";
+import { acharTema, cssDoTema } from "@/lib/temas";
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const perfil = await buscarPerfil((await params).slug);
@@ -15,15 +16,25 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
   };
 }
 
+/** Barra do navegador do celular na cor da paleta escolhida. */
+export async function generateViewport({ params }: PageProps<"/[slug]">): Promise<Viewport> {
+  const perfil = await buscarPerfil((await params).slug);
+  const tema = acharTema(perfil?.tema);
+  return { themeColor: tema.cores.background, colorScheme: tema.claro ? "light" : "dark" };
+}
+
 /** Página pública do tatuador (ravenn.me/<link>): o cliente pede um orçamento. */
 export default async function PaginaDoTatuador({ params }: PageProps<"/[slug]">) {
   const perfil = await buscarPerfil((await params).slug);
   if (!perfil) notFound();
+  const tema = acharTema(perfil.tema);
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pb-16 pt-[calc(env(safe-area-inset-top)+2rem)]">
+      {/* Cores escolhidas pelo tatuador em Minha página. */}
+      <style>{cssDoTema(tema)}</style>
       <header className="flex flex-col items-center gap-3 text-center">
-        <Avatar nome={perfil.nome} foto={perfil.fotoUrl} tamanho="pagina" />
+        <Avatar nome={perfil.nome} foto={perfil.fotoUrl} tamanho="pagina" corDaPagina />
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{perfil.nome}</h1>
           {perfil.bio && <p className="mt-2 whitespace-pre-line text-sm text-muted">{perfil.bio}</p>}
