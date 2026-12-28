@@ -324,3 +324,20 @@ a.card:active {
 .sem-barra::-webkit-scrollbar {
   display: none;
 }
+
+/* Página inicial: blocos sobem e aparecem ao rolar (só onde o navegador entende). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .surgir {
+      animation: surgir linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}

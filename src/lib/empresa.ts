@@ -13,3 +13,7 @@ export const precoMensal = () =>
 
 /** Assinatura mensal na App Store (App Store Connect → Assinaturas → ID do produto). */
 export const PRODUTO_APPLE = "me.ravenn.app.mensal";
+
+/** Página do Ravenn na App Store (Brasil). */
+export const APP_STORE_ID = "6830773319";
+export const LINK_APP_STORE = `https://apps.apple.com/br/app/ravenn/id${APP_STORE_ID}`;
