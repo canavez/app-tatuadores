@@ -42,3 +42,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return config
     }
 }
+
+/// Tela principal do app: a mesma do Capacitor, com o gesto de arrastar da borda
+/// esquerda para voltar à tela anterior (como em todo app de iPhone).
+/// O Main.storyboard aponta para esta classe.
+class ViewController: CAPBridgeViewController {
+    override func capacitorDidLoad() {
+        super.capacitorDidLoad()
+        webView?.allowsBackForwardNavigationGestures = true
+    }
+}
