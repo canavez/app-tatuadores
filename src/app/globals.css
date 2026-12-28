@@ -231,8 +231,22 @@ a.card:active {
   }
 }
 
+/* Semana da Agenda que aparece colada no topo ao rolar a lista. */
+.semana-fixa {
+  animation: semana-fixa 180ms ease-out both;
+}
+@keyframes semana-fixa {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
 /* Quem pediu menos movimento no celular: sem deslizar nem pular, só trocas rápidas. */
 @media (prefers-reduced-motion: reduce) {
+  .semana-fixa {
+    animation: none;
+  }
   .esqueleto,
   .cascata > *,
   .crescer,
