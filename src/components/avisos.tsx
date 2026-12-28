@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Check } from "lucide-react";
 import { AVISOS, COOKIE_AVISO, type Aviso } from "@/lib/avisos";
 import { vibrarSucesso } from "@/lib/vibrar";
+import { talvezPedirAvaliacao } from "@/lib/avaliacao";
 
 const EVENTO = "ravenn:aviso";
 
@@ -42,6 +43,8 @@ export function Avisos() {
       setAviso((a) => ({ texto, vez: (a?.vez ?? 0) + 1 }));
       // No app do iPhone, o aviso de "salvo" vem com uma vibração leve.
       void vibrarSucesso();
+      // Depois de uns dias de uso, num momento bom, pede a avaliação da App Store.
+      void talvezPedirAvaliacao(texto);
     };
     const conferir = () => {
       const t = lerCookie();
