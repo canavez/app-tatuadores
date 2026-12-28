@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Check } from "lucide-react";
 import { AVISOS, COOKIE_AVISO, type Aviso } from "@/lib/avisos";
+import { vibrarSucesso } from "@/lib/vibrar";
 
 const EVENTO = "ravenn:aviso";
 
@@ -37,7 +38,11 @@ export function Avisos() {
   const [aviso, setAviso] = useState<{ texto: string; vez: number } | null>(null);
 
   useEffect(() => {
-    const mostrar = (texto: string) => setAviso((a) => ({ texto, vez: (a?.vez ?? 0) + 1 }));
+    const mostrar = (texto: string) => {
+      setAviso((a) => ({ texto, vez: (a?.vez ?? 0) + 1 }));
+      // No app do iPhone, o aviso de "salvo" vem com uma vibração leve.
+      void vibrarSucesso();
+    };
     const conferir = () => {
       const t = lerCookie();
       if (t) mostrar(t);

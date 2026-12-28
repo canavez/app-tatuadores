@@ -19,6 +19,9 @@ const config: CapacitorConfig = {
   ios: {
     // A página já cuida do notch e da barra inferior (env(safe-area-inset-*)).
     contentInset: "never",
+    // No iPad, abre o site como num celular/tablet (não como computador). As telas já se
+    // ajustam à largura do iPad sozinhas (acima de 768 px o menu vai para o topo).
+    preferredContentMode: "mobile",
     scheme: "Ravenn",
   },
   plugins: {

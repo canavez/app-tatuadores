@@ -231,6 +231,14 @@ a.card:active {
   }
 }
 
+/* Voltou pelo gesto de arrastar ou pelo botão do navegador (transicao.tsx): o sistema já
+   animou a volta, então a tela só troca. */
+[data-voltou]::view-transition-old(*),
+[data-voltou]::view-transition-new(*),
+[data-voltou]::view-transition-group(*) {
+  animation: none !important;
+}
+
 /* Quem pediu menos movimento no celular: sem deslizar nem pular, só trocas rápidas. */
 @media (prefers-reduced-motion: reduce) {
   .esqueleto,

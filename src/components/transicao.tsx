@@ -20,6 +20,22 @@ export function TransicaoDeTela({ children }: { children: React.ReactNode }) {
     document.documentElement.dataset.navegou = "1";
   }, []);
 
+  // Voltar pelo gesto de arrastar da borda (app do iPhone) ou pelo botão do navegador: o
+  // próprio sistema já anima a volta, então a nossa animação de "abrir tela" fica de fora.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const aoVoltar = () => {
+      document.documentElement.dataset.voltou = "1";
+      clearTimeout(timer);
+      timer = setTimeout(() => delete document.documentElement.dataset.voltou, 800);
+    };
+    window.addEventListener("popstate", aoVoltar);
+    return () => {
+      window.removeEventListener("popstate", aoVoltar);
+      clearTimeout(timer);
+    };
+  }, []);
+
   return (
     <ViewTransition
       key={caminho}
