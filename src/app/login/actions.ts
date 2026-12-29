@@ -2,6 +2,8 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { avisarCadastroNovo } from "@/lib/aviso-cadastro";
 import { createClient } from "@/lib/supabase/server";
 
 export type EstadoLogin = { erro?: string; mensagem?: string } | undefined;
@@ -45,6 +47,10 @@ export async function criarConta(_: EstadoLogin, formData: FormData): Promise<Es
   });
 
   if (error) return { erro: erroDeCadastro(error.code, error.status) };
+  // E-mail já cadastrado volta sem "identities" (o Supabase não revela que a conta existe): aí não avisa.
+  if (data.user?.identities?.length) {
+    after(() => avisarCadastroNovo({ nome, email }));
+  }
   if (data.session) redirect("/hoje");
   return { mensagem: "Conta criada! Enviamos um link de confirmação para o seu e-mail." };
 }
