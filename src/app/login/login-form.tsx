@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { semLimpar } from "@/lib/formulario";
-import { criarConta, entrar, entrarCom } from "./actions";
+import { Mail, MailCheck, Search, Smartphone } from "lucide-react";
+import { criarConta, entrar, entrarCom, reenviarConfirmacao } from "./actions";
 
 export function LoginForm({
   erroRetorno,
@@ -34,9 +35,34 @@ export function LoginForm({
     undefined,
   );
 
+  // Tela "Confirme seu e-mail": logo depois de criar a conta, ou ao tocar em
+  // "Reenviar e-mail" quando o login avisa que falta confirmar.
+  const [confirmarEmail, setConfirmarEmail] = useState<string | null>(null);
+  const [criadaVista, setCriadaVista] = useState<typeof estadoCriar>(undefined);
+  if (estadoCriar !== criadaVista) {
+    setCriadaVista(estadoCriar);
+    if (estadoCriar?.confirmar) setConfirmarEmail(estadoCriar.confirmar);
+  }
+
   const criandoConta = modo === "criar";
   const estado = criandoConta ? estadoCriar : estadoEntrar;
   const pendente = criandoConta ? criando : entrando;
+
+  if (confirmarEmail) {
+    return (
+      <ConfirmeEmail
+        email={confirmarEmail}
+        jaConfirmei={() => {
+          setConfirmarEmail(null);
+          setModo("entrar");
+        }}
+        emailErrado={() => {
+          setConfirmarEmail(null);
+          setModo("criar");
+        }}
+      />
+    );
+  }
 
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-12 pt-[calc(env(safe-area-inset-top)+3rem)]">
@@ -136,6 +162,15 @@ export function LoginForm({
           )}
 
           {estado?.erro && <p className="aviso-erro">{estado.erro}</p>}
+          {!criandoConta && estado?.confirmar && (
+            <button
+              type="button"
+              onClick={() => setConfirmarEmail(estado.confirmar!)}
+              className="botao-secundario"
+            >
+              Reenviar e-mail de confirmação
+            </button>
+          )}
           {estado?.mensagem && <p className="aviso-ok">{estado.mensagem}</p>}
 
           <button type="submit" className="botao" disabled={pendente}>
@@ -166,6 +201,77 @@ export function LoginForm({
             .
           </p>
         )}
+      </div>
+    </main>
+  );
+}
+
+/** Depois do cadastro: explica onde achar o e-mail e deixa reenviar. */
+export function ConfirmeEmail({
+  email,
+  jaConfirmei,
+  emailErrado,
+}: {
+  email: string;
+  jaConfirmei: () => void;
+  emailErrado: () => void;
+}) {
+  const [estado, acao, enviando] = useActionState(reenviarConfirmacao, undefined);
+  return (
+    <main className="flex flex-1 items-center justify-center px-4 py-12 pt-[calc(env(safe-area-inset-top)+3rem)]">
+      <div className="flex w-full max-w-sm flex-col items-center gap-5 text-center">
+        <span className="flex size-16 items-center justify-center rounded-2xl bg-accent/15 text-lavanda">
+          <MailCheck className="size-8" strokeWidth={1.6} />
+        </span>
+        <div className="flex flex-col gap-2">
+          <h1 className="text-xl font-semibold">Confirme seu e-mail</h1>
+          <p className="text-sm text-muted text-balance">
+            Mandamos um link para
+            <span className="block font-medium text-foreground [overflow-wrap:anywhere]">{email}</span>
+            Toque nele para ativar sua conta.
+          </p>
+        </div>
+
+        <ul className="card flex w-full flex-col gap-3 text-left text-sm [&>li]:flex [&>li]:gap-3 [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-lavanda">
+          <li>
+            <Mail />
+            <span>
+            O e-mail vem de <span className="font-medium">Ravenn</span>, com o assunto{" "}
+            <span className="font-medium">“Confirme seu e-mail no Ravenn”</span>.
+            </span>
+          </li>
+          <li>
+            <Search />
+            <span>
+              Não chegou? Olhe no <span className="font-medium">Spam</span> e na aba Promoções do Gmail.
+            </span>
+          </li>
+          <li>
+            <Smartphone />
+            <span>Depois de tocar no link, volte aqui e entre com seu e-mail e senha.</span>
+          </li>
+        </ul>
+
+        {estado?.erro && <p className="aviso-erro w-full">{estado.erro}</p>}
+        {estado?.mensagem && <p className="aviso-ok w-full">{estado.mensagem}</p>}
+
+        <div className="flex w-full flex-col gap-2">
+          <button type="button" onClick={jaConfirmei} className="botao">
+            Já confirmei, entrar
+          </button>
+          <form {...semLimpar(acao)}>
+            <input type="hidden" name="email" value={email} />
+            <button type="submit" className="botao-secundario w-full" disabled={enviando}>
+              {enviando ? "Enviando..." : "Reenviar e-mail"}
+            </button>
+          </form>
+        </div>
+        <p className="text-xs text-muted">
+          E-mail errado?{" "}
+          <button type="button" onClick={emailErrado} className="underline">
+            Criar a conta de novo
+          </button>
+        </p>
       </div>
     </main>
   );
