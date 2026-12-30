@@ -23,6 +23,8 @@ import { ProximaSessao, type Pendencia } from "./proxima-sessao";
 import { ConviteLembretes } from "@/components/controle-lembretes";
 import { buscarAssinatura } from "@/lib/assinatura";
 import { Vazio } from "@/components/vazio";
+import { PrimeirosPassos } from "@/components/primeiros-passos";
+import { limparSlug, linkDaPagina } from "@/lib/orcamentos";
 
 type SessaoDoDia = SessaoDoCard & {
   tatuagem_id: string;
@@ -133,7 +135,15 @@ export default async function HojePage() {
   const agora = new Date().toISOString();
 
   const supabase = await createClient();
-  const [{ data, error }, { data: estoque }, { data: maisAdiante }, usuario, { count: orcamentosNovos }] = await Promise.all([
+  const [
+    { data, error },
+    { data: estoque },
+    { data: maisAdiante },
+    usuario,
+    { count: orcamentosNovos },
+    { count: totalClientes },
+    { count: totalSessoes },
+  ] = await Promise.all([
     // Hoje e os próximos 7 dias.
     supabase
       .from("sessoes")
@@ -156,10 +166,21 @@ export default async function HojePage() {
       .limit(1),
     supabase.auth.getUser(),
     supabase.from("orcamentos").select("id", { count: "exact", head: true }).eq("status", "novo"),
+    // Para os "Primeiros passos" de quem acabou de criar a conta.
+    supabase.from("clientes").select("id", { count: "exact", head: true }),
+    supabase.from("sessoes").select("id", { count: "exact", head: true }),
   ]);
   const sessoes = (data ?? []) as unknown as SessaoDoDia[];
-  const primeiroNome = nomeDoUsuario(usuario.data.user).split(" ")[0];
-  const assinatura = await buscarAssinatura();
+  const nome = nomeDoUsuario(usuario.data.user);
+  const primeiroNome = nome.split(" ")[0];
+  // Só procura a página de orçamento enquanto os primeiros passos ainda aparecem.
+  const novato = !totalClientes || !totalSessoes;
+  const [assinatura, { data: perfil }] = await Promise.all([
+    buscarAssinatura(),
+    novato
+      ? supabase.from("perfis").select("slug").eq("tatuador_id", usuario.data.user?.id ?? "").maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
 
   const deHoje = sessoes.filter((s) => partesLocais(s.inicio).data === dia);
   const ativasHoje = deHoje.filter((s) => s.status !== "cancelado");
@@ -226,6 +247,15 @@ export default async function HojePage() {
             </span>
             <span className="shrink-0 font-semibold text-lavanda">Ver</span>
           </Link>
+        )}
+
+        {novato && (
+          <PrimeirosPassos
+            temPagina={!!perfil}
+            linkSugerido={linkDaPagina(limparSlug(nome) || "seu-nome").replace(/^https?:\/\//, "")}
+            temCliente={!!totalClientes}
+            temSessao={!!totalSessoes}
+          />
         )}
 
         <ConviteLembretes />

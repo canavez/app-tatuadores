@@ -14,14 +14,29 @@ async function provedoresAtivos(): Promise<{ google: boolean; apple: boolean }> 
   }
 }
 
+const ERROS: Record<string, string> = {
+  login: "Não foi possível concluir o login. Tente de novo.",
+  "link-vencido":
+    "Esse link de confirmação venceu ou já foi usado. Entre com seu e-mail e senha: se precisar, mandamos outro link.",
+  "senha-vencida": "Esse link para criar nova senha venceu ou já foi usado. Peça outro em Esqueci minha senha.",
+  "senha-outro-aparelho":
+    "Abra o link de nova senha no mesmo aparelho e navegador em que você pediu. Ou peça outro em Esqueci minha senha.",
+};
+
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { erro, conta, modo } = await searchParams;
+  const { erro, conta, modo, confirmado } = await searchParams;
+  const aviso =
+    conta === "excluida"
+      ? "Sua conta e todos os seus dados foram excluídos."
+      : confirmado === "1"
+        ? "E-mail confirmado! Agora é só entrar com seu e-mail e senha (aqui ou no app do Ravenn)."
+        : undefined;
   return (
     <LoginForm
       provedores={await provedoresAtivos()}
       modoInicial={modo === "criar" ? "criar" : "entrar"}
-      aviso={conta === "excluida" ? "Sua conta e todos os seus dados foram excluídos." : undefined}
-      erroRetorno={erro === "login" ? "Não foi possível concluir o login. Tente de novo." : undefined}
+      aviso={aviso}
+      erroRetorno={typeof erro === "string" ? ERROS[erro] : undefined}
     />
   );
 }

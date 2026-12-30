@@ -4,7 +4,14 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export type EstadoLogin = { erro?: string; mensagem?: string } | undefined;
+export type EstadoLogin =
+  | {
+      erro?: string;
+      mensagem?: string;
+      /** E-mail que ainda falta confirmar: mostra a tela "Confirme seu e-mail" ou o botão de reenviar. */
+      confirmar?: string;
+    }
+  | undefined;
 
 function lerCampos(formData: FormData) {
   return {
@@ -15,11 +22,15 @@ function lerCampos(formData: FormData) {
 
 export async function entrar(_: EstadoLogin, formData: FormData): Promise<EstadoLogin> {
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(lerCampos(formData));
+  const campos = lerCampos(formData);
+  const { error } = await supabase.auth.signInWithPassword(campos);
 
   if (error) {
     if (error.code === "email_not_confirmed") {
-      return { erro: "Confirme seu e-mail antes de entrar (veja sua caixa de entrada)." };
+      return {
+        erro: "Falta confirmar seu e-mail. Procure o e-mail do Ravenn na caixa de entrada e no spam.",
+        confirmar: campos.email,
+      };
     }
     return { erro: "E-mail ou senha incorretos." };
   }
@@ -46,7 +57,26 @@ export async function criarConta(_: EstadoLogin, formData: FormData): Promise<Es
 
   if (error) return { erro: erroDeCadastro(error.code, error.status) };
   if (data.session) redirect("/hoje");
-  return { mensagem: "Conta criada! Enviamos um link de confirmação para o seu e-mail." };
+  return { mensagem: "Conta criada! Enviamos um link de confirmação para o seu e-mail.", confirmar: email };
+}
+
+/** Manda de novo o e-mail de confirmação da conta. */
+export async function reenviarConfirmacao(_: EstadoLogin, formData: FormData): Promise<EstadoLogin> {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email) return { erro: "Informe o seu e-mail." };
+
+  const origin = (await headers()).get("origin");
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email,
+    options: { emailRedirectTo: `${origin}/auth/callback` },
+  });
+  if (error?.status === 429 || error?.code === "over_email_send_rate_limit") {
+    return { erro: "Acabamos de enviar. Espere 1 minuto antes de pedir de novo.", confirmar: email };
+  }
+  if (error) return { erro: "Não foi possível reenviar agora. Tente de novo em instantes.", confirmar: email };
+  return { mensagem: "Enviamos de novo. Pode levar 1 ou 2 minutos para chegar.", confirmar: email };
 }
 
 /** Erros do cadastro em português (o Supabase responde em inglês). */
